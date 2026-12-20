@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجل الأوردرات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eef1f0;
+    --surface: #ffffff;
+    --ink: #14213d;
+    --muted: #5b6678;
+    --line: #d5dbe0;
+    --accent: #1f4fd8;
+    --accent-ink: #ffffff;
+    --tape: #f5c518;
+    --tape-ink: #3a2e00;
+    --danger: #b42318;
+    --s-new: #5b6678;
+    --s-office: #b26a00;
+    --s-road: #1f4fd8;
+    --s-done: #17803d;
+    --s-back: #b42318;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1623;
+      --surface: #182233;
+      --ink: #e8edf5;
+      --muted: #9aa7bb;
+      --line: #2b394f;
+      --accent: #6d94ff;
+      --accent-ink: #0b1220;
+      --tape: #f5c518;
+      --tape-ink: #2a2100;
+      --danger: #ff8a7d;
+      --s-new: #9aa7bb;
+      --s-office: #f0b45a;
+      --s-road: #7ea1ff;
+      --s-done: #5fd08a;
+      --s-back: #ff8a7d;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px 14px 80px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 14px; }
+  h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0; }
+  .btn {
+    font: inherit; font-weight: 700; cursor: pointer;
+    border: 1.5px solid var(--ink); background: transparent; color: var(--ink);
+    padding: 8px 14px; border-radius: 6px; min-height: 44px;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.small { min-height: 38px; padding: 4px 12px; font-size: 14px; }
+  .btn.danger { border-color: var(--danger); color: var(--danger); }
+  .btn.danger.sure { background: var(--danger); color: var(--surface); }
+
+  /* counters */
+  .counters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .counter { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 6px; text-align: center; }
+  .counter b { display: block; font-size: 22px; font-weight: 800; line-height: 1.2; }
+  .counter span { font-size: 12.5px; color: var(--muted); }
+
+  /* entry form: a shipping label */
+  .label {
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .label-top {
+    background: var(--tape); color: var(--tape-ink);
+    padding: 8px 14px; display: flex; justify-content: space-between; align-items: center;
+    font-weight: 800; border-bottom: 1.5px dashed var(--ink);
+  }
+  .label-top .no { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .label-body { padding: 14px; display: grid; gap: 12px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  label { display: block; font-weight: 700; font-size: 14.5px; margin-bottom: 3px; }
+  input, textarea, select {
+    width: 100%; font: inherit; color: var(--ink); background: var(--bg);
+    border: 1.5px solid var(--line); border-radius: 6px; padding: 9px 10px; min-height: 44px;
+  }
+  textarea { min-height: 64px; resize: vertical; }
+  input.ltr { direction: ltr; text-align: right; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .actions .btn.primary { flex: 1; }
+  .err { color: var(--danger); font-weight: 700; font-size: 14px; min-height: 20px; margin: 0; }
+
+  /* toolbar */
+  .toolbar { display: grid; gap: 10px; margin-bottom: 12px; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+  .chip {
+    font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    background: var(--surface); color: var(--ink); border: 1.5px solid var(--line);
+    border-radius: 999px; padding: 4px 14px; min-height: 38px;
+  }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  /* order cards */
+  .list { display: grid; gap: 10px; }
+  .order {
+    background: var(--surface); border: 1px solid var(--line);
+    border-inline-start: 6px solid var(--st, var(--s-new));
+    border-radius: 6px; padding: 12px 14px;
+  }
+  .order-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .order-no { font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .order-name { font-weight: 700; font-size: 18px; }
+  .order-date { color: var(--muted); font-size: 13px; }
+  .meta { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+  .meta strong { color: var(--ink); }
+  .money { font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .phone { direction: ltr; unicode-bidi: embed; display: inline-block; color: var(--accent); font-weight: 700; text-decoration: none; }
+  .order-foot { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .order-foot select { width: auto; flex: 1; min-width: 150px; min-height: 40px; font-weight: 700; color: var(--st, var(--ink)); }
+  .empty { text-align: center; color: var(--muted); padding: 34px 10px; border: 1.5px dashed var(--line); border-radius: 6px; }
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 6px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .toast.show { opacity: 1; }
+  .warn { background: var(--surface); border: 1.5px solid var(--danger); color: var(--danger); padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; font-weight: 700; }
+  @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+  @media (max-width: 420px) { .row2 { grid-template-columns: 1fr; } h1 { font-size: 22px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>سجل الأوردرات</h1>
+    <button class="btn small" id="exportBtn">تصدير Excel</button>
+  </header>
+
+  <div id="warn" class="warn" hidden>مش قادر أقرا الأوردرات المحفوظة، فمش هحفظ حاجة جديدة عشان منمسحهاش. جرب تفتح الصفحة تاني.</div>
+
+  <div class="counters" id="counters"></div>
+
+  <section class="label" aria-labelledby="formTitle">
+    <div class="label-top">
+      <span id="formTitle">أوردر جديد</span>
+      <span class="no" id="formNo">#1</span>
+    </div>
+    <div class="label-body">
+      <div class="row2">
+        <div>
+          <label for="name">اسم العميل</label>
+          <input id="name" autocomplete="off">
+        </div>
+        <div>
+          <label for="phone">رقم التليفون</label>
+          <input id="phone" class="ltr" inputmode="tel" autocomplete="off">
+        </div>
+      </div>
+      <div>
+        <label for="address">العنوان</label>
+        <textarea id="address"></textarea>
+      </div>
+      <div>
+        <label for="items">الأصناف</label>
+        <input id="items" autocomplete="off" placeholder="مثال: 2 تيشيرت + بنطلون">
+      </div>
+      <div class="row2">
+        <div>
+          <label for="amount">المطلوب تحصيله (جنيه)</label>
+          <input id="amount" inputmode="decimal" autocomplete="off" placeholder="0">
+        </div>
+        <div>
+          <label for="waybill">رقم البوليصة</label>
+          <input id="waybill" class="ltr" autocomplete="off" placeholder="لو موجود">
+        </div>
+      </div>
+      <div>
+        <label for="notes">ملاحظات</label>
+        <input id="notes" autocomplete="off">
+      </div>
+      <p class="err" id="err" role="alert"></p>
+      <div class="actions">
+        <button class="btn primary" id="saveBtn">حفظ الأوردر</button>
+        <button class="btn" id="cancelBtn" hidden>إلغاء التعديل</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="دوّر بالاسم أو التليفون أو رقم الأوردر أو البوليصة" aria-label="بحث">
+    <div class="chips" id="chips" role="group" aria-label="فلتر الحالة"></div>
+  </div>
+
+  <div class="list" id="list"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const STATUSES = [
+  { key: 'new',    label: 'جديد',            color: 'var(--s-new)' },
+  { key: 'office', label: 'اتسلم للمكتب',    color: 'var(--s-office)' },
+  { key: 'road',   label: 'في الطريق',       color: 'var(--s-road)' },
+  { key: 'done',   label: 'اتسلم للعميل',    color: 'var(--s-done)' },
+  { key: 'back',   label: 'مرتجع',           color: 'var(--s-back)' }
+];
+const stMap = Object.fromEntries(STATUSES.map(s => [s.key, s]));
+
+let state = { orders: [], nextNo: 1 };
+let canSave = true;
+let filter = 'all';
+let query = '';
+let editingId = null;
+let pendingDelete = null;
+
+const $ = id => document.getElementById(id);
+const toArabicDigits = s => String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function load() {
+  try {
+    const raw = localStorage.getItem('orders-data');
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (data && Array.isArray(data.orders)) state = data;
+    }
+  } catch (e) {
+    canSave = false; $('warn').hidden = false;
+  }
+  render();
+}
+
+async function persist() {
+  if (!canSave) return;
+  try {
+    localStorage.setItem('orders-data', JSON.stringify(state));
+  } catch (e) {
+    console.error(e);
+    toast('مقدرتش أحفظ، جرب تاني');
+  }
+}
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function fmtDate(ts) {
+  return new Date(ts).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+}
+
+function renderCounters() {
+  const today = new Date().toDateString();
+  const todayCount = state.orders.filter(o => new Date(o.createdAt).toDateString() === today).length;
+  const waiting = state.orders.filter(o => o.status === 'new' || o.status === 'office').length;
+  const road = state.orders.filter(o => o.status === 'road').length;
+  const cod = state.orders.filter(o => o.status === 'road' || o.status === 'office').reduce((a, o) => a + (+o.amount || 0), 0);
+  $('counters').innerHTML = `
+    <div class="counter"><b>${todayCount}</b><span>النهارده</span></div>
+    <div class="counter"><b>${waiting}</b><span>مستنية</span></div>
+    <div class="counter"><b>${road}</b><span>في الطريق</span></div>
+    <div class="counter"><b>${cod.toLocaleString('ar-EG')}</b><span>تحصيل معلّق</span></div>`;
+}
+
+function renderChips() {
+  const all = [{ key: 'all', label: 'الكل' }, ...STATUSES];
+  $('chips').innerHTML = all.map(s => {
+    const n = s.key === 'all' ? state.orders.length : state.orders.filter(o => o.status === s.key).length;
+    return `<button class="chip" data-f="${s.key}" aria-pressed="${filter === s.key}">${s.label} (${n.toLocaleString('ar-EG')})</button>`;
+  }).join('');
+}
+
+function renderList() {
+  const q = toArabicDigits(query.trim().toLowerCase());
+  const rows = state.orders
+    .filter(o => filter === 'all' || o.status === filter)
+    .filter(o => !q || [o.name, o.phone, String(o.no), o.waybill, o.address, o.items]
+      .some(v => toArabicDigits(String(v || '').toLowerCase()).includes(q)))
+    .sort((a, b) => b.no - a.no);
+
+  if (!rows.length) {
+    $('list').innerHTML = `<div class="empty">${state.orders.length ? 'مفيش أوردرات مطابقة للبحث.' : 'لسه مفيش أوردرات. املا البيانات فوق واضغط «حفظ الأوردر».'}</div>`;
+    return;
+  }
+  $('list').innerHTML = rows.map(o => {
+    const st = stMap[o.status] || STATUSES[0];
+    const opts = STATUSES.map(s => `<option value="${s.key}" ${s.key === o.status ? 'selected' : ''}>${s.label}</option>`).join('');
+    const sure = pendingDelete === o.id;
+    return `
+    <article class="order" style="--st:${st.color}">
+      <div class="order-head">
+        <span class="order-name">${esc(o.name)}</span>
+        <span class="order-no">#${o.no.toLocaleString('ar-EG', { useGrouping: false })}</span>
+      </div>
+      <p class="meta"><a class="phone" href="tel:${esc(o.phone)}">${esc(o.phone)}</a></p>
+      <p class="meta">${esc(o.address)}</p>
+      ${o.items ? `<p class="meta"><strong>الأصناف:</strong> ${esc(o.items)}</p>` : ''}
+      <p class="meta"><strong>التحصيل:</strong> <span class="money">${(+o.amount || 0).toLocaleString('ar-EG')} جنيه</span>
+        ${o.waybill ? ` &nbsp; <strong>بوليصة:</strong> <span style="direction:ltr;unicode-bidi:embed;display:inline-block">${esc(o.waybill)}</span>` : ''}</p>
+      ${o.notes ? `<p class="meta"><strong>ملاحظات:</strong> ${esc(o.notes)}</p>` : ''}
+      <p class="order-date" style="margin:4px 0 0">${fmtDate(o.createdAt)}</p>
+      <div class="order-foot">
+        <select data-status="${o.id}" aria-label="حالة الأوردر ${o.no}">${opts}</select>
+        <button class="btn small" data-edit="${o.id}">تعديل</button>
+        <button class="btn small danger ${sure ? 'sure' : ''}" data-del="${o.id}">${sure ? 'أكيد؟ اضغط للمسح' : 'مسح'}</button>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function render() {
+  $('formNo').textContent = '#' + (editingId ? state.orders.find(o => o.id === editingId).no : state.nextNo).toLocaleString('ar-EG', { useGrouping: false });
+  renderCounters();
+  renderChips();
+  renderList();
+}
+
+function clearForm() {
+  ['name', 'phone', 'address', 'items', 'amount', 'waybill', 'notes'].forEach(f => $(f).value = '');
+  editingId = null;
+  $('formTitle').textContent = 'أوردر جديد';
+  $('saveBtn').textContent = 'حفظ الأوردر';
+  $('cancelBtn').hidden = true;
+  $('err').textContent = '';
+}
+
+async function save() {
+  const name = $('name').value.trim();
+  const phone = toArabicDigits($('phone').value.trim());
+  const address = $('address').value.trim();
+  const amount = toArabicDigits($('amount').value.trim());
+  if (!name) return fail('اكتب اسم العميل', 'name');
+  if (!phone) return fail('اكتب رقم التليفون', 'phone');
+  if (!address) return fail('اكتب العنوان', 'address');
+  if (amount && isNaN(+amount)) return fail('المبلغ لازم يكون أرقام بس', 'amount');
+  if (!canSave) return;
+
+  const data = {
+    name, phone, address,
+    items: $('items').value.trim(),
+    amount: amount ? +amount : 0,
+    waybill: toArabicDigits($('waybill').value.trim()),
+    notes: $('notes').value.trim()
+  };
+  if (editingId) {
+    Object.assign(state.orders.find(o => o.id === editingId), data);
+    toast('اتعدّل');
+  } else {
+    state.orders.push({ id: 'o' + Date.now(), no: state.nextNo, status: 'new', createdAt: Date.now(), ...data });
+    state.nextNo++;
+    toast('اتحفظ');
+  }
+  clearForm();
+  render();
+  await persist();
+  $('name').focus();
+}
+
+function fail(msg, field) {
+  $('err').textContent = msg;
+  $(field).focus();
+}
+
+$('saveBtn').onclick = save;
+$('cancelBtn').onclick = () => { clearForm(); render(); };
+$('search').oninput = e => { query = e.target.value; renderList(); };
+
+$('chips').onclick = e => {
+  const b = e.target.closest('[data-f]');
+  if (!b) return;
+  filter = b.dataset.f;
+  renderChips(); renderList();
+};
+
+$('list').onchange = async e => {
+  const id = e.target.dataset.status;
+  if (!id) return;
+  state.orders.find(o => o.id === id).status = e.target.value;
+  render();
+  await persist();
+};
+
+$('list').onclick = async e => {
+  const ed = e.target.closest('[data-edit]');
+  const del = e.target.closest('[data-del]');
+  if (ed) {
+    const o = state.orders.find(x => x.id === ed.dataset.edit);
+    editingId = o.id;
+    $('name').value = o.name; $('phone').value = o.phone; $('address').value = o.address;
+    $('items').value = o.items; $('amount').value = o.amount || ''; $('waybill').value = o.waybill; $('notes').value = o.notes;
+    $('formTitle').textContent = 'تعديل أوردر';
+    $('saveBtn').textContent = 'حفظ التعديل';
+    $('cancelBtn').hidden = false;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    $('name').focus();
+  } else if (del) {
+    const id = del.dataset.del;
+    if (pendingDelete === id) {
+      state.orders = state.orders.filter(o => o.id !== id);
+      pendingDelete = null;
+      if (editingId === id) clearForm();
+      render();
+      toast('اتمسح');
+      await persist();
+    } else {
+      pendingDelete = id;
+      renderList();
+      setTimeout(() => { if (pendingDelete === id) { pendingDelete = null; renderList(); } }, 4000);
+    }
+  }
+};
+
+$('exportBtn').onclick = () => {
+  if (!state.orders.length) return toast('مفيش أوردرات تتصدّر');
+  const head = ['رقم الأوردر', 'التاريخ', 'الاسم', 'التليفون', 'العنوان', 'الأصناف', 'التحصيل', 'رقم البوليصة', 'الحالة', 'ملاحظات'];
+  const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const lines = [head.map(cell).join(',')].concat(
+    [...state.orders].sort((a, b) => a.no - b.no).map(o => [
+      o.no, new Date(o.createdAt).toLocaleDateString('en-GB'), o.name, o.phone, o.address,
+      o.items, o.amount, o.waybill, (stMap[o.status] || {}).label, o.notes
+    ].map(cell).join(','))
+  );
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'orders.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('اتصدّر');
+};
+
+load();
+</script>
+</body>
+</html>
